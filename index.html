@@ -89,6 +89,12 @@ h2{font-size:clamp(1.9rem,3.6vw,3rem)}
   min-height:min(500px,70vh);display:flex;align-items:flex-end;
 }
 .hero-frame>img{position:absolute;left:0;right:0;top:0;width:100%;height:120%;object-fit:cover;object-position:100% 50%;will-change:transform}
+.hero-wave{position:absolute;left:0;right:0;bottom:-1px;height:clamp(38px,6vw,80px);z-index:1;pointer-events:none}
+.hero-wave svg{position:absolute;bottom:0;left:0;width:200%;height:100%}
+.hero-wave path{fill:#FFFFFF}
+.hero-wave .w1{animation:waveDrift 16s linear infinite}
+.hero-wave .w2{opacity:.55;animation:waveDrift 11s linear infinite reverse}
+@keyframes waveDrift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .hero-frame::after{
   content:"";position:absolute;inset:0;
   background:linear-gradient(180deg,rgba(0,40,37,.60) 0%,rgba(0,40,37,.10) 45%,rgba(0,40,37,.45) 100%);
@@ -290,10 +296,19 @@ footer b{color:var(--green-900)}
 .legal-links a{color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px}
 
 /* появление секций при прокрутке */
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
-.reveal-in{opacity:1;transform:none}
+.reveal>*{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.reveal.reveal-in>*{opacity:1;transform:none}
+.reveal.reveal-in>*:nth-child(1){transition-delay:.05s}
+.reveal.reveal-in>*:nth-child(2){transition-delay:.14s}
+.reveal.reveal-in>*:nth-child(3){transition-delay:.23s}
+.reveal.reveal-in>*:nth-child(4){transition-delay:.32s}
+.reveal.reveal-in>*:nth-child(5){transition-delay:.41s}
+.reveal.reveal-in>*:nth-child(6){transition-delay:.5s}
+.reveal.reveal-in>*:nth-child(7){transition-delay:.59s}
+.reveal.reveal-in>*:nth-child(n+8){transition-delay:.68s}
 @media (prefers-reduced-motion: reduce){
-  .reveal{opacity:1;transform:none;transition:none}
+  .reveal>*{opacity:1;transform:none;transition:none}
+  .hero-wave svg{animation:none}
   .float-cta{animation:none}
   .faq-list details[open] .faq-body{animation:none}
 }
@@ -397,6 +412,10 @@ footer b{color:var(--green-900)}
     <div class="hero-frame">
       <!-- TODO(клиент): заменить на реальное фото, это демо-заглушка -->
       <img src="img/hero.jpg" width="1024" height="480" alt="Машина СливСпас у дома клиента">
+      <div class="hero-wave" aria-hidden="true">
+        <svg class="w1" viewBox="0 0 2400 80" preserveAspectRatio="none"><path d="M0,40 Q150,10 300,40 T600,40 T900,40 T1200,40 T1500,40 T1800,40 T2100,40 T2400,40 V80 H0 Z"/></svg>
+        <svg class="w2" viewBox="0 0 2400 80" preserveAspectRatio="none"><path d="M0,40 Q150,70 300,40 T600,40 T900,40 T1200,40 T1500,40 T1800,40 T2100,40 T2400,40 V80 H0 Z"/></svg>
+      </div>
       <div class="hero-card">
         <div class="hero-place">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
@@ -716,6 +735,22 @@ footer b{color:var(--green-900)}
   };
   window.addEventListener('scroll', tick2, {passive:true});
   tick2();
+})();
+
+/* магнитные кнопки, только мышь */
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('prefers-reduced-motion: reduce').matches;
+  var fine = window.matchMedia && window.matchMedia('pointer: fine').matches;
+  if (reduce || !fine) return;
+  document.querySelectorAll('.btn').forEach(function(b){
+    b.addEventListener('mousemove', function(ev){
+      var r = b.getBoundingClientRect();
+      var dx = (ev.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      var dy = (ev.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      b.style.transform = 'translateY(-2px) translate(' + (dx * 6).toFixed(1) + 'px,' + (dy * 4).toFixed(1) + 'px)';
+    });
+    b.addEventListener('mouseleave', function(){ b.style.transform = ''; });
+  });
 })();
 </script>
 
