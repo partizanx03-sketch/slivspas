@@ -306,6 +306,7 @@ footer b{color:var(--green-900)}
 .reveal.reveal-in>*:nth-child(6){transition-delay:.5s}
 .reveal.reveal-in>*:nth-child(7){transition-delay:.59s}
 .reveal.reveal-in>*:nth-child(n+8){transition-delay:.68s}
+.reveal .btn{transition:transform .18s ease,opacity .5s ease!important;transition-delay:0s!important}
 @media (prefers-reduced-motion: reduce){
   .reveal>*{opacity:1;transform:none;transition:none}
   .hero-wave svg{animation:none}
@@ -739,16 +740,16 @@ footer b{color:var(--green-900)}
 
 /* магнитные кнопки, только мышь */
 (function(){
-  var reduce = window.matchMedia && window.matchMedia('prefers-reduced-motion: reduce').matches;
   var fine = window.matchMedia && window.matchMedia('pointer: fine').matches;
-  if (reduce || !fine) return;
-  var btns = document.querySelectorAll('.btn, .btn-fixed');
+  if (!fine) return;
+  var btns = document.querySelectorAll('.btn, .btn-fixed, .float-cta');
   btns.forEach(function(b){
     var zone = b.parentElement;
     if (!zone) return;
     var raf = null, tx = 0, ty = 0;
     function apply(){
       raf = null;
+      if (!b.dataset.mg) { b.dataset.mg = '1'; b.style.animation = 'none'; }
       b.style.transform = 'translateY(-2px) translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px)';
     }
     zone.addEventListener('mousemove', function(ev){
