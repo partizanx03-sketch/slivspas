@@ -334,7 +334,7 @@ footer b{color:var(--green-900)}
 .top-fixed-inner{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .top-fixed .logo{font-size:1.25rem;text-shadow:none}
 .top-fixed .logo svg{width:32px;height:32px;filter:none}
-.btn-fixed{height:44px;padding:0 24px;display:inline-flex;align-items:center;border-radius:999px;background:var(--mint);color:var(--green-900);font-weight:800;font-size:.95rem;text-decoration:none}
+.btn-fixed{height:44px;padding:0 24px;display:inline-flex;align-items:center;border-radius:999px;background:var(--mint);color:var(--green-900);font-weight:800;font-size:.95rem;text-decoration:none;transition:transform .18s ease}
 .btn-fixed:hover{box-shadow:0 10px 24px rgba(0,40,37,.35)}
 @media (max-width:767px){.top-fixed{display:none}}
 /* responsive */
@@ -742,14 +742,32 @@ footer b{color:var(--green-900)}
   var reduce = window.matchMedia && window.matchMedia('prefers-reduced-motion: reduce').matches;
   var fine = window.matchMedia && window.matchMedia('pointer: fine').matches;
   if (reduce || !fine) return;
-  document.querySelectorAll('.btn').forEach(function(b){
-    b.addEventListener('mousemove', function(ev){
+  var btns = document.querySelectorAll('.btn, .btn-fixed');
+  btns.forEach(function(b){
+    var zone = b.parentElement;
+    if (!zone) return;
+    var raf = null, tx = 0, ty = 0;
+    function apply(){
+      raf = null;
+      b.style.transform = 'translateY(-2px) translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px)';
+    }
+    zone.addEventListener('mousemove', function(ev){
       var r = b.getBoundingClientRect();
-      var dx = (ev.clientX - (r.left + r.width / 2)) / (r.width / 2);
-      var dy = (ev.clientY - (r.top + r.height / 2)) / (r.height / 2);
-      b.style.transform = 'translateY(-2px) translate(' + (dx * 6).toFixed(1) + 'px,' + (dy * 4).toFixed(1) + 'px)';
+      var dx = ev.clientX - (r.left + r.width / 2);
+      var dy = ev.clientY - (r.top + r.height / 2);
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var pull = Math.max(r.width, r.height) / 2 + 60;
+      if (dist > pull) { tx = 0; ty = 0; } else {
+        var f = 1 - dist / pull;
+        tx = dx * 0.22 * f;
+        ty = dy * 0.16 * f;
+      }
+      if (!raf) raf = requestAnimationFrame(apply);
     });
-    b.addEventListener('mouseleave', function(){ b.style.transform = ''; });
+    zone.addEventListener('mouseleave', function(){
+      if (raf) { cancelAnimationFrame(raf); raf = null; }
+      b.style.transform = '';
+    });
   });
 })();
 </script>
